@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 520" role="img" aria-labelledby="title desc">
+  <title id="title">Imagem de produto não cadastrada</title>
+  <desc id="desc">Ilustração simples de um biscoito em fundo creme.</desc>
+  <rect width="600" height="520" fill="#efe3d4"/>
+  <circle cx="300" cy="260" r="150" fill="#b77746"/>
+  <circle cx="245" cy="205" r="17" fill="#4b3026"/>
+  <circle cx="350" cy="220" r="14" fill="#4b3026"/>
+  <circle cx="285" cy="300" r="16" fill="#4b3026"/>
+  <circle cx="365" cy="315" r="12" fill="#4b3026"/>
+  <circle cx="220" cy="285" r="10" fill="#4b3026"/>
+  <text x="300" y="465" fill="#4b3026" font-family="Arial, sans-serif" font-size="20" text-anchor="middle">Foto em breve</text>
+</svg>

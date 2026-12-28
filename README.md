@@ -1,8 +1,8 @@
 # Cookieland — loja estática
 
-Primeira versão do website da Cookieland, feita em HTML5, CSS3 e JavaScript puro (ES Modules). Não utiliza framework, backend, banco de dados ou serviço de pagamento.
+Website estático da Cookieland, desenvolvido em HTML5, CSS3 e JavaScript puro (ES Modules). Não usa framework, backend, banco de dados ou serviço de pagamento.
 
-## Estrutura
+## Estrutura do projeto
 
 ```text
 cookieland/
@@ -10,85 +10,124 @@ cookieland/
 ├── css/
 │   └── style.css
 ├── js/
-│   ├── config.js
-│   ├── products.js
-│   ├── cart.js
-│   └── main.js
-└── assets/
-    ├── icons/
-    │   └── favicon.svg
-    └── images/
-        ├── cookieland-hero.webp
-        ├── cookie-red-velvet.webp
-        ├── cookie-cupuacu.webp
-        ├── cookie-nutella.webp
-        └── cookie-oreo.webp
+│   ├── cardapio.js       # ARQUIVO PRINCIPAL: categorias, produtos, textos, preços e imagens
+│   ├── products.js      # Converte o cardápio para o formato usado pelo site e carrinho
+│   ├── config.js        # WhatsApp, Instagram e nome da empresa
+│   ├── cart.js          # Regras do carrinho e localStorage
+│   └── main.js          # Interface, navegação e finalização pelo WhatsApp
+├── assets/
+│   ├── icons/
+│   └── images/
+│       ├── cookies/     # Fotos dos cookies
+│       ├── bolos/       # Fotos futuras de bolos
+│       ├── brigadeiros/ # Fotos futuras de brigadeiros
+│       ├── kits/        # Fotos futuras de kits
+│       ├── bebidas/     # Fotos futuras de bebidas
+│       └── especiais/   # Fotos futuras de produtos sazonais
+└── tests/
 ```
 
-## Antes de publicar
+## Onde editar o cardápio
 
-Há duas configurações comerciais que precisam ser preenchidas:
+Abra **`js/cardapio.js`**. Esse é o único arquivo que você precisa editar para adicionar, alterar, ocultar ou organizar categorias e produtos.
 
-1. **Telefone do WhatsApp:** abra `js/config.js` e informe `whatsappNumber` com DDI + DDD + telefone, somente algarismos. Exemplo de formato: `55` + DDD + número. Não use o número ilustrativo de ninguém; insira o contato oficial da empresa.
-2. **Preços:** abra `js/products.js` e substitua `price: null` por um valor numérico em reais para cada produto, por exemplo `price: 12.5` (sem `R$`). Enquanto o preço estiver `null`, o card será exibido, mas o botão de adicionar ficará desativado para evitar pedidos com total incorreto.
+Cada categoria tem:
 
-As descrições são intencionalmente genéricas e não afirmam ingredientes, tamanho, peso ou recheio. O texto do Cookie de Cupuaçu informa que a combinação e o recheio continuam em definição.
+- `id`: identificador único, sem espaços e sem acentos.
+- `nome`: nome que aparece no site.
+- `pastaImagens`: pasta onde ficam as fotografias daquela categoria.
+- `visivel`: `true` para mostrar a categoria no cardápio; `false` para mantê-la em novidades.
+- `produtos`: lista de produtos daquela categoria.
 
-## Imagens
+Cada produto tem:
 
-As imagens que acompanham esta versão são **ilustrativas** e foram geradas para compor o protótipo visual. Elas não representam necessariamente a receita, o recheio, o tamanho ou a aparência dos produtos vendidos pela Cookieland. Substitua-as por fotos reais antes de divulgar a loja. Os caminhos ficam no catálogo (`js/products.js`) e podem ser alterados sem mexer no layout.
+- `id`: identificador único.
+- `nome`: nome exibido.
+- `descricao`: descrição apresentada no card.
+- `ingredientes`: texto que aparece em “Ver ingredientes”.
+- `preco`: preço escrito de forma natural, como texto: `"12,59"`.
+- `imagem`: somente o nome do arquivo, como `"cookie-chocolate.webp"`.
+- `textoImagem`: descrição acessível da fotografia.
+- `disponivel`: `true` para vender; `false` para ocultar temporariamente.
+- `destaque`: `true` para colocar o selo “Destaque”.
+
+O site monta o endereço da fotografia juntando `pastaImagens` com `imagem`. Por exemplo, `pastaImagens: "assets/images/bolos/"` e `imagem: "bolo-chocolate.webp"` resultam em `assets/images/bolos/bolo-chocolate.webp`.
+
+**Limitação importante de sites estáticos:** o navegador não consegue listar automaticamente os arquivos de uma pasta do servidor sem uma API/backend. Por isso, as fotos ficam organizadas em pastas por categoria, mas você informa o nome de cada arquivo no cadastro do produto. Não é necessário escrever o caminho completo.
+
+## Exemplo: adicionar uma categoria nova
+
+Dentro de `CARDAPIO.categorias`, acrescente um objeto como este:
+
+```js
+{
+  id: "bolos",
+  nome: "Bolos",
+  descricao: "Bolos para compartilhar.",
+  pastaImagens: "assets/images/bolos/",
+  visivel: true,
+  status: "Em breve",
+  produtos: [
+    {
+      id: "bolo-chocolate",
+      nome: "Bolo de Chocolate",
+      descricao: "Descrição de apresentação do bolo.",
+      ingredientes: "Lista de ingredientes a confirmar.",
+      preco: "35,00",
+      imagem: "bolo-chocolate.webp",
+      textoImagem: "Fatia de bolo de chocolate.",
+      disponivel: true,
+      destaque: false
+    }
+  ]
+}
+```
+
+Crie a pasta `assets/images/bolos/`, coloque a foto nela e cadastre o nome do arquivo em `imagem`. Ao definir `visivel: true`, a categoria e seus produtos aparecem automaticamente no cardápio. Ela deixa de aparecer na lista de novidades.
+
+Para uma categoria nova, repita o mesmo modelo e escolha outro `id`, `nome` e `pastaImagens`, por exemplo `bebidas` e `assets/images/bebidas/`.
+
+## Modo de demonstração
+
+O catálogo atual está propositalmente com:
+
+```js
+modoDemonstracao: true
+```
+
+Isso mostra um aviso no site dizendo que preços, descrições e ingredientes são exemplos fictícios. **Não divulgue nem aceite pedidos com esses dados como se fossem a receita comercial real.** Quando todas as informações estiverem confirmadas, altere para `false`.
+
+Os preços de exemplo estão em formatos como `"9,90"`, `"12,50"` e `"10,50"`. O site converte esses valores para números internamente para calcular o carrinho.
+
+## Configurações comerciais
+
+Em `js/config.js` ficam o WhatsApp e o Instagram. O WhatsApp deve conter DDI + DDD + número, somente algarismos. O número salvo é o que foi informado para este teste; confirme que é o contato comercial correto antes de publicar.
 
 ## Como executar localmente
 
-Como o projeto utiliza módulos JavaScript, abra-o por um servidor estático local em vez de abrir o `index.html` diretamente via `file://`.
+Como o projeto usa módulos JavaScript, abra por um servidor estático em vez de abrir o `index.html` diretamente com `file://`.
 
-Com Python instalado, entre na pasta do projeto e execute:
+Com Python instalado, entre na pasta e execute:
 
 ```bash
 python -m http.server 8000
 ```
 
-Depois acesse `http://localhost:8000`.
+Depois abra `http://localhost:8000`.
 
-Também é possível publicar a pasta em um serviço de hospedagem estática (por exemplo, GitHub Pages, Netlify ou Render Static Site). Não há comando de build.
+## Testes
 
-## Como cadastrar ou ocultar produtos
-
-No arquivo `js/products.js`, cada produto possui:
-
-- `id`: identificador único, sem espaços.
-- `name`: nome exibido.
-- `category`: categoria.
-- `description`: descrição breve.
-- `price`: preço em reais ou `null` enquanto não definido.
-- `image`: caminho da imagem local.
-- `imageAlt`: texto alternativo da imagem.
-- `active`: `true` para exibir ou `false` para ocultar.
-- `featured`: marca o primeiro produto como destaque visual.
-
-Para adicionar outro produto, copie um objeto do array `PRODUCTS`, altere o `id` e as informações e adicione a imagem em `assets/images/`.
-
-## Carrinho e WhatsApp
-
-- O carrinho fica em `localStorage` na chave `cookieland-cart-v1`.
-- Quantidades podem ser aumentadas, reduzidas ou removidas.
-- O total é calculado com base nos preços do catálogo.
-- O pedido vazio não pode ser finalizado.
-- A mensagem é montada no momento da confirmação e codificada com `encodeURIComponent()` no endereço `https://wa.me/`.
-- O botão do WhatsApp só é habilitado quando há itens no carrinho e o telefone está configurado em formato válido.
-
-## Teste do carrinho
-
-Com Node.js instalado, execute na raiz do projeto:
+Com Node.js instalado, na pasta raiz execute:
 
 ```bash
-node tests/cart.test.mjs
+npm test
 ```
 
-O teste valida inclusão, quantidades, remoção, totais, bloqueio de produto sem preço e recuperação do carrinho salvo.
+Os testes cobrem a conversão dos preços, catálogo por categorias, imagens locais, inclusão, quantidade, remoção, totais e persistência do carrinho.
 
 ## Observações
 
-- A primeira versão não processa pagamento, calcula frete nem confirma estoque.
-- A conversa no WhatsApp é o canal final para combinar disponibilidade, entrega/retirada e demais detalhes.
-- O projeto foi preparado para catálogo e categorias extensíveis, mas não possui painel administrativo: atualizações são feitas nos arquivos JavaScript nesta etapa.
+- Não há pagamento online, cálculo de frete ou confirmação automática de estoque.
+- O pedido é encaminhado ao WhatsApp para confirmação manual.
+- O carrinho usa `localStorage`.
+- Para colocar o site no ar, publique a pasta em uma hospedagem estática como Render Static Site, Netlify ou GitHub Pages.
